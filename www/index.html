@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Olarme</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5fa;--sf:#fff;--tx:#10213a;--mu:#5b6b82;--ac:#d96f00;--on:#fff;--bd:#d9e0ea;--ok:#1f8f5f;--er:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a2d;--sf:#16294a;--tx:#eaf0fa;--mu:#93a5c2;--ac:#ffb23e;--on:#1a1200;--bd:#27406a;--ok:#4cd39b;--er:#ff7b6b}}
+:root[data-theme="dark"]{--bg:#0d1a2d;--sf:#16294a;--tx:#eaf0fa;--mu:#93a5c2;--ac:#ffb23e;--on:#1a1200;--bd:#27406a;--ok:#4cd39b;--er:#ff7b6b}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:16px/1.4 Sora,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:18px 20px 8px;text-align:center}
+#now{font-size:48px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+#dt{color:var(--mu);text-transform:capitalize}
+main{flex:1;overflow-y:auto;padding:8px 16px 16px;max-width:560px;width:100%;margin:0 auto}
+section[hidden]{display:none}
+h2{font-size:18px;margin:8px 0 12px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.card .g{flex:1;min-width:0}
+.big{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+.mu{color:var(--mu);font-size:14px}
+.row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+input,select{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;min-width:0}
+input[type=text]{flex:1}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:10px;padding:10px 14px}
+button.p{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+button.x{border:0;background:none;color:var(--mu);padding:6px 10px;font-size:18px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.disp{text-align:center;font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;margin:12px 0}
+.ctr{display:flex;justify-content:center;gap:10px;margin-bottom:12px}
+.done{text-decoration:line-through;color:var(--mu)}
+.late{color:var(--er)}.soon{color:var(--ac)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin:8px 0 12px}
+.bars div{flex:1;background:var(--ac);border-radius:6px 6px 0 0;min-height:4px;position:relative}
+.bars span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--mu)}
+nav{display:flex;overflow-x:auto;border-top:1px solid var(--bd);background:var(--sf)}
+nav button{flex:1 0 auto;min-width:64px;border:0;border-radius:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:8px 6px;color:var(--mu)}
+nav button b{font-size:20px;font-weight:400}
+nav button[aria-current=page]{color:var(--ac);font-weight:600}
+#ring{position:fixed;inset:0;background:var(--bg);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;font-size:28px;font-weight:700;text-align:center;padding:20px}
+#ring[hidden]{display:none}
+#ring button{font-size:22px;padding:16px 40px}
+@media(prefers-reduced-motion:no-preference){#ring b{animation:p 1s infinite}@keyframes p{50%{transform:scale(1.15)}}}
+</style></head>
+<body>
+<header><div style="font-weight:700;color:var(--ac);letter-spacing:1px">Olarme</div><div id="now">--:--:--</div><div id="dt"></div></header>
+<main>
+<section id="hor"><h2>Horloge mondiale</h2>
+<div class="row"><select id="zs"></select><button class="p" onclick="addZ()">Ajouter</button></div>
+<div id="zl"></div></section>
+
+<section id="alm" hidden><h2>Réveil</h2>
+<div class="row"><input type="time" id="at" value="06:00"><input type="text" id="al" placeholder="Nom du réveil"><button class="p" onclick="addA()">Ajouter</button></div>
+<div id="alist"></div><p class="mu">Le réveil sonne chaque jour à l’heure choisie tant que l’application reste ouverte.</p></section>
+
+<section id="min" hidden><h2>Minuteur</h2>
+<div class="disp" id="td">00:00</div>
+<div class="row" style="justify-content:center"><input type="number" id="tm" min="0" max="999" value="5" style="width:80px" aria-label="Minutes"><span class="mu" style="align-self:center">min</span><input type="number" id="ts" min="0" max="59" value="0" style="width:80px" aria-label="Secondes"><span class="mu" style="align-self:center">s</span></div>
+<div class="ctr"><button class="p" id="tb" onclick="tGo()">Démarrer</button><button onclick="tRes()">Réinitialiser</button></div>
+<div class="ctr"><button onclick="tSet(1)">1 min</button><button onclick="tSet(5)">5 min</button><button onclick="tSet(10)">10 min</button><button onclick="tSet(25)">25 min</button></div></section>
+
+<section id="chr" hidden><h2>Chronomètre</h2>
+<div class="disp" id="sd">00:00.00</div>
+<div class="ctr"><button class="p" id="sb" onclick="sGo()">Démarrer</button><button onclick="sLap()">Tour</button><button onclick="sRes()">Zéro</button></div>
+<div id="laps"></div></section>
+
+<section id="mis" hidden><h2>Missions du jour</h2>
+<div class="row"><input type="text" id="mt" placeholder="Nouvelle mission"><button class="p" onclick="addM()">Ajouter</button></div>
+<p class="mu" id="mc"></p><div id="ml"></div>
+<button onclick="newDay()">Nouvelle journée</button></section>
+
+<section id="pro" hidden><h2>Projets</h2>
+<div class="row"><input type="text" id="pn" placeholder="Nom du projet"><input type="date" id="pd"><button class="p" onclick="addP()">Ajouter</button></div>
+<div id="pl"></div></section>
+
+<section id="som" hidden><h2>Sommeil</h2>
+<div class="row"><input type="date" id="sdt"><label class="mu">Coucher <input type="time" id="sbd" value="22:30"></label><label class="mu">Réveil <input type="time" id="swk" value="06:00"></label><button class="p" onclick="addS()">Enregistrer</button></div>
+<p id="sa" class="mu"></p><div class="bars" id="sbar"></div><div id="slist"></div></section>
+</main>
+<nav id="nav"></nav>
+<div id="ring" hidden><b>⏰</b><div id="rm"></div><button class="p" onclick="stopRing()">Arrêter</button></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S={};try{S=JSON.parse(localStorage.getItem("rv"))||{}}catch(e){}
+S.alarms=S.alarms||[];S.missions=S.missions||[];S.projects=S.projects||[];S.sleep=S.sleep||[];
+S.zones=S.zones||["Africa/Lubumbashi","Europe/Paris","America/New_York","Asia/Tokyo"];
+const save=()=>{try{localStorage.setItem("rv",JSON.stringify(S))}catch(e){}try{syncN()}catch(e){}};
+const Z={"Africa/Lubumbashi":"Kolwezi","Africa/Kinshasa":"Kinshasa","Europe/Paris":"Paris","Europe/London":"Londres","America/New_York":"New York","America/Toronto":"Montréal","Asia/Tokyo":"Tokyo","Asia/Dubai":"Dubaï","Asia/Shanghai":"Pékin","Australia/Sydney":"Sydney","Africa/Johannesburg":"Johannesburg","Africa/Nairobi":"Nairobi","America/Sao_Paulo":"São Paulo","Asia/Kolkata":"New Delhi"};
+const p2=n=>String(n).padStart(2,"0");
+const T=[["hor","🌍","Monde"],["alm","⏰","Réveil"],["min","⏳","Minuteur"],["chr","⏱","Chrono"],["mis","✅","Missions"],["pro","📅","Projets"],["som","🌙","Sommeil"]];
+$("#nav").innerHTML=T.map(t=>`<button data-t="${t[0]}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join("");
+function go(id){document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=id);document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.t==id?"page":"false"));if(id=="som")rS()}
+go("hor");
+$("#zs").innerHTML=Object.keys(Z).map(k=>`<option value="${k}">${Z[k]}</option>`).join("");
+const tod=()=>{const d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
+$("#pd").value=tod();$("#sdt").value=tod();
+
+/* sonnerie */
+let ac,bi;
+document.addEventListener("click",()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}},{once:true});
+function beep(){try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}}
+function ring(m){$("#rm").textContent=m;$("#ring").hidden=false;clearInterval(bi);beep();bi=setInterval(()=>{beep();try{navigator.vibrate(300)}catch(e){}},700)}
+function stopRing(){clearInterval(bi);$("#ring").hidden=true}
+
+/* horloge mondiale */
+function addZ(){const z=$("#zs").value;if(!S.zones.includes(z)){S.zones.push(z);save();rZ()}}
+function delZ(i){S.zones.splice(i,1);save();rZ()}
+function rZ(){const d=new Date();$("#zl").innerHTML=S.zones.map((z,i)=>{const t=d.toLocaleTimeString("fr-FR",{timeZone:z,hour:"2-digit",minute:"2-digit"});const day=d.toLocaleDateString("fr-FR",{timeZone:z,weekday:"long",day:"numeric",month:"short"});return `<div class="card"><div class="g"><div>${Z[z]||esc(z)}</div><div class="mu">${day}</div></div><div class="big">${t}</div><button class="x" aria-label="Retirer" onclick="delZ(${i})">×</button></div>`}).join("")}
+
+/* réveil */
+function addA(){S.alarms.push({t:$("#at").value,l:$("#al").value.trim(),on:true});$("#al").value="";save();rA()}
+function tgA(i){S.alarms[i].on=!S.alarms[i].on;save();rA()}
+function delA(i){S.alarms.splice(i,1);save();rA()}
+function rA(){S.alarms.sort((a,b)=>a.t<b.t?-1:1);$("#alist").innerHTML=S.alarms.length?S.alarms.map((a,i)=>`<div class="card"><div class="g"><div class="big">${a.t}</div><div class="mu">${esc(a.l||"Réveil")}</div></div><input type="checkbox" ${a.on?"checked":""} aria-label="Activer" onchange="tgA(${i})"><button class="x" aria-label="Supprimer" onclick="delA(${i})">×</button></div>`).join(""):`<p class="mu">Aucun réveil. Choisis une heure et appuie sur Ajouter.</p>`}
+
+/* minuteur */
+let tm={left:0,run:false,end:0};
+const mmss=ms=>{const s=Math.ceil(ms/1000);return p2(Math.floor(s/60))+":"+p2(s%60)};
+function tSet(m){tm={left:m*6e4,run:false,end:0};$("#tm").value=m;$("#ts").value=0;$("#tb").textContent="Démarrer"}
+function tGo(){if(tm.run){tm.left=tm.end-Date.now();tm.run=false;$("#tb").textContent="Reprendre";return}
+if(!tm.left)tm.left=(+$("#tm").value*60+ +$("#ts").value)*1000;if(!tm.left)return;tm.end=Date.now()+tm.left;tm.run=true;$("#tb").textContent="Pause"}
+function tRes(){tm={left:0,run:false,end:0};$("#tb").textContent="Démarrer"}
+
+/* chrono */
+let sw={ms:0,run:false,st:0,laps:[]};
+const cc=ms=>p2(Math.floor(ms/6e4))+":"+p2(Math.floor(ms/1000)%60)+"."+p2(Math.floor(ms/10)%100);
+function sGo(){if(sw.run){sw.run=false;$("#sb").textContent="Reprendre"}else{sw.st=Date.now()-sw.ms;sw.run=true;$("#sb").textContent="Pause"}}
+function sLap(){if(sw.ms){sw.laps.unshift(sw.ms);rL()}}
+function sRes(){sw={ms:0,run:false,st:0,laps:[]};$("#sb").textContent="Démarrer";$("#sd").textContent=cc(0);rL()}
+function rL(){$("#laps").innerHTML=sw.laps.map((l,i)=>`<div class="card"><div class="g mu">Tour ${sw.laps.length-i}</div><div>${cc(l)}</div></div>`).join("")}
+
+/* missions */
+function addM(){const v=$("#mt").value.trim();if(!v)return;S.missions.push({t:v,d:false});$("#mt").value="";save();rM()}
+function tgM(i){S.missions[i].d=!S.missions[i].d;save();rM()}
+function delM(i){S.missions.splice(i,1);save();rM()}
+function newDay(){S.missions.forEach(m=>m.d=false);save();rM()}
+function rM(){const n=S.missions.filter(m=>m.d).length;$("#mc").textContent=S.missions.length?n+" mission"+(n>1?"s":"")+" accomplie"+(n>1?"s":"")+" sur "+S.missions.length:"Ajoute ta première mission du jour.";
+$("#ml").innerHTML=S.missions.map((m,i)=>`<div class="card"><input type="checkbox" ${m.d?"checked":""} aria-label="Accomplie" onchange="tgM(${i})"><div class="g ${m.d?"done":""}">${esc(m.t)}</div><button class="x" aria-label="Supprimer" onclick="delM(${i})">×</button></div>`).join("")}
+
+/* projets */
+function addP(){const n=$("#pn").value.trim(),d=$("#pd").value;if(!n||!d)return;S.projects.push({n,d,x:false});$("#pn").value="";save();rP()}
+function tgP(i){S.projects[i].x=!S.projects[i].x;save();rP()}
+function delP(i){S.projects.splice(i,1);save();rP()}
+function rP(){const t0=new Date(tod()+"T00:00:00");
+$("#pl").innerHTML=S.projects.length?S.projects.map((p,i)=>({p,i})).sort((a,b)=>a.p.d<b.p.d?-1:1).map(({p,i})=>{const j=Math.round((new Date(p.d+"T00:00:00")-t0)/864e5);
+const s=p.x?"Terminé":j<0?"En retard de "+(-j)+" j":j==0?"Aujourd’hui":"Dans "+j+" j";const c=p.x?"":j<0?"late":j<=3?"soon":"";
+return `<div class="card"><input type="checkbox" ${p.x?"checked":""} aria-label="Terminé" onchange="tgP(${i})"><div class="g"><div class="${p.x?"done":""}">${esc(p.n)}</div><div class="mu">${new Date(p.d+"T00:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})} · <span class="${c}">${s}</span></div></div><button class="x" aria-label="Supprimer" onclick="delP(${i})">×</button></div>`}).join(""):`<p class="mu">Aucun projet. Donne-lui un nom et une date limite.</p>`}
+
+/* sommeil */
+function addS(){const b=$("#sbd").value,w=$("#swk").value,d=$("#sdt").value;if(!b||!w||!d)return;
+const bm=+b.slice(0,2)*60+ +b.slice(3),wm=+w.slice(0,2)*60+ +w.slice(3);const h=((wm-bm+1440)%1440)/60;
+S.sleep=S.sleep.filter(s=>s.d!=d);S.sleep.push({d,b,w,h});S.sleep.sort((a,b)=>a.d<b.d?-1:1);save();rS()}
+const hm=h=>Math.floor(h)+" h "+p2(Math.round((h%1)*60));
+function rS(){const L=S.sleep.slice(-7);
+$("#sbar").innerHTML=L.map(s=>`<div style="height:${Math.min(100,s.h/10*100)}%"><span>${s.h.toFixed(1)}</span></div>`).join("");
+if(L.length){const a=L.reduce((x,s)=>x+s.h,0)/L.length;$("#sa").textContent="Moyenne sur "+L.length+" nuit"+(L.length>1?"s":"")+" : "+hm(a)+(a<7?". Essaie de dormir davantage (7 à 9 h).":". C’est une bonne durée.")}else $("#sa").textContent="Note l’heure de ton coucher et de ton réveil pour suivre ton sommeil.";
+$("#slist").innerHTML=S.sleep.slice().reverse().slice(0,7).map(s=>`<div class="card"><div class="g">${new Date(s.d+"T00:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"})}<div class="mu">${s.b} → ${s.w}</div></div><div class="big">${hm(s.h)}</div></div>`).join("")}
+
+/* boucle principale */
+let lastS=-1,lastK="";
+function tick(){const d=new Date();$("#now").textContent=d.toLocaleTimeString("fr-FR");$("#dt").textContent=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+if(d.getSeconds()!=lastS){lastS=d.getSeconds();rZ()}
+const k=p2(d.getHours())+":"+p2(d.getMinutes());
+if(d.getSeconds()==0&&k!=lastK){lastK=k;const a=S.alarms.find(a=>a.on&&a.t==k);if(a)ring("⏰ "+(a.l||a.t))}
+if(tm.run){tm.left=tm.end-Date.now();if(tm.left<=0){tm.left=0;tm.run=false;$("#tb").textContent="Démarrer";ring("⏳ Minuteur terminé")}}
+$("#td").textContent=mmss(tm.run||tm.left?tm.left:(+$("#tm").value*60+ +$("#ts").value)*1000);
+if(sw.run)sw.ms=Date.now()-sw.st;$("#sd").textContent=cc(sw.ms)}
+rA();rM();rP();rS();rZ();tick();setInterval(tick,250);
+</script><script>
+const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+async function syncN(){if(!LN)return;try{
+await LN.requestPermissions();
+await LN.createChannel({id:"alarm",name:"Alarmes",importance:5,vibration:true,visibility:1});
+const p=await LN.getPending();if(p.notifications.length)await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))});
+const L=[];
+S.alarms.forEach((a,i)=>{if(a.on)L.push({id:i+1,title:"⏰ Olarme",body:a.l||a.t,channelId:"alarm",schedule:{on:{hour:+a.t.slice(0,2),minute:+a.t.slice(3)},allowWhileIdle:true}})});
+S.projects.forEach((q,i)=>{if(!q.x){const d=new Date(q.d+"T08:00:00");if(d>new Date())L.push({id:500+i,title:"📅 Projet",body:q.n,channelId:"alarm",schedule:{at:d,allowWhileIdle:true}})}});
+if(tm.run)L.push({id:900,title:"⏳ Minuteur terminé",body:"Olarme",channelId:"alarm",schedule:{at:new Date(tm.end),allowWhileIdle:true}});
+if(L.length)await LN.schedule({notifications:L})}catch(e){}}
+const _g=tGo,_r=tRes;tGo=function(){_g();syncN()};tRes=function(){_r();syncN()};
+syncN();
+</script>
+</body></html>
